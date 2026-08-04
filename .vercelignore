@@ -1,0 +1,4 @@
+.venv
+*.log
+.git
+node_modules/.cache

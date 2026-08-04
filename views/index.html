@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stripe + Canvas Integration</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #1a1a2e; }
+    h1 { font-size: 22px; }
+    label { display: block; margin: 12px 0 4px; font-weight: 600; }
+    input { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { margin-top: 16px; padding: 10px 16px; background: #635bff; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    pre { background: #f5f5fa; padding: 12px; border-radius: 6px; overflow: auto; }
+    .note { color: #555; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Stripe + Canvas Integration</h1>
+  <p class="note">Pay over an arbitrary number of months in Stripe. Each payment is reported to Canvas via webhook.</p>
+
+  <label>Total amount (cents)</label>
+  <input id="amount" type="number" value="12000" />
+
+  <label>Number of months</label>
+  <input id="months" type="number" value="3" />
+
+  <label>Customer email</label>
+  <input id="customer" type="email" value="student@example.com" />
+
+  <label>Canvas course id</label>
+  <input id="course" type="text" value="123" />
+
+  <button id="pay">Start split payment</button>
+
+  <h2>Recorded payments</h2>
+  <pre id="out">loading...</pre>
+
+  <script>
+    async function refresh() {
+      try {
+        const r = await fetch("/api/payments");
+        const j = await r.json();
+        document.getElementById("out").textContent = JSON.stringify(j, null, 2);
+      } catch (e) {
+        document.getElementById("out").textContent = String(e);
+      }
+    }
+    document.getElementById("pay").onclick = async () => {
+      const body = {
+        amount: Number(document.getElementById("amount").value),
+        months: Number(document.getElementById("months").value),
+        customer: document.getElementById("customer").value,
+        canvasCourseId: document.getElementById("course").value,
+      };
+      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (j.url) { window.location.href = j.url; }
+      else { alert("Checkout error: " + JSON.stringify(j)); }
+    };
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>

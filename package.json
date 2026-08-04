@@ -1,0 +1,16 @@
+{
+  "name": "stripe-canvas-integration",
+  "version": "1.0.0",
+  "description": "Stripe split-payment integration that reports every charge to Canvas (Instructure) via webhooks + retry.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "body-parser": "^2.3.0",
+    "express": "^4.22.2",
+    "node-fetch": "^3.3.2",
+    "stripe": "^14.25.0"
+  }
+}
